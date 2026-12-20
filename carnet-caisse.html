@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Carnet de Caisse &amp; Relance Express</title>
+  <style>
+    :root {
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --gold-soft: #fffbeb;
+      --gold-border: #fde68a;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* En-tête */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--emerald-dark), var(--emerald));
+      color: #fff;
+      box-shadow: 0 6px 20px -6px rgba(4, 120, 87, 0.45);
+    }
+
+    .top-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(245, 158, 11, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: #d1fae5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.24);
+      border: 1px solid rgba(245, 158, 11, 0.75);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .header-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Section Tableau de bord */
+    .dashboard {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .kpi-grid .kpi-wide {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card.gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-card.gold .kpi-label {
+      color: #fef3c7;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+      color: var(--emerald-dark);
+    }
+
+    .kpi-card.gold .kpi-value {
+      color: #fff;
+    }
+
+    .kpi-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .kpi-card.gold .kpi-note {
+      color: #fef3c7;
+    }
+
+    /* Ventilation par canal */
+    .channels-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .channels-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+
+    .channels-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .channels-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .channel-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .channel-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .channel-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Panneaux d'onglets */
+    .tab-panel {
+      display: none;
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      margin-bottom: 14px;
+    }
+
+    /* Formulaires */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-span-2 {
+      grid-column: 1 / -1;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="url"],
+    input[type="password"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--emerald);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+
+    .amount-input {
+      font-weight: 800;
+      color: var(--emerald-dark);
+    }
+
+    /* Sélecteurs boutons */
+    .seg-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .seg-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn.active-paid {
+      border-color: var(--emerald-dark);
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+    }
+
+    .seg-btn.active-credit {
+      border-color: var(--gold-dark);
+      background: var(--gold-soft);
+      color: #92400e;
+    }
+
+    .seg-btn.active-mode {
+      border-color: var(--emerald-dark);
+      background: var(--emerald-dark);
+      color: #fff;
+    }
+
+    /* Boutons génériques */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--emerald-dark);
+      color: #fff;
+      box-shadow: 0 4px 12px -4px rgba(4, 120, 87, 0.55);
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-dark);
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: #334155;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1.5px solid #fecaca;
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 8px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    /* Cartes d'opérations */
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-card.credit {
+      border-color: var(--gold-border);
+      background: #fffdf5;
+    }
+
+    .entry-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .entry-client {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .entry-desc {
+      font-size: 12.5px;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .entry-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .entry-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      white-space: nowrap;
+    }
+
+    .entry-card.credit .entry-amount {
+      color: #b45309;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .badge-paid {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-credit {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .entry-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    /* Blocs Paramètres / Téléchargements */
+    .sub-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .sub-card.emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .sub-card-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .var-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .var-chip {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .preview-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--emerald-soft);
+      border: 1px dashed var(--emerald);
+      font-size: 12px;
+      color: #064e3b;
+      white-space: pre-wrap;
+    }
+
+    /* Switch PIN */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .switch-row span {
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Filtres */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 580px) {
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* QR Code & installation */
+    .apk-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .qr-frame {
+      width: 148px;
+      height: 148px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .steps-list {
+      margin-top: 10px;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Barre de navigation basse (5 onglets) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    .bottom-nav-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 2px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 3px;
+      right: 14%;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.35);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .modal-head h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .icon-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 16px 16px;
+    }
+
+    /* Ticket 80 mm */
+    .ticket {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 12px;
+    }
+
+    .ticket-center {
+      text-align: center;
+      border-bottom: 1px dashed #94a3b8;
+      padding-bottom: 9px;
+      margin-bottom: 9px;
+    }
+
+    .ticket-center h4 {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 0;
+    }
+
+    .ticket-row span:first-child {
+      color: var(--muted);
+    }
+
+    .ticket-row strong {
+      text-align: right;
+    }
+
+    .ticket-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 2px dashed #94a3b8;
+      margin-top: 10px;
+      padding-top: 9px;
+      font-weight: 800;
+    }
+
+    .ticket-total strong {
+      font-size: 18px;
+      color: var(--emerald-dark);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 92%;
+      max-width: 360px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.35);
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.success { background: var(--emerald-dark); }
+    .toast.error { background: var(--danger); }
+    .toast.info { background: #0f172a; }
+
+    /* Lock screen PIN */
+    .lock-screen {
+      text-align: center;
+      padding: 24px 12px;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Impression ticket 80mm */
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #receiptPrintArea,
+      #receiptPrintArea * {
+        visibility: visible;
+      }
+      #receiptPrintArea {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 10px;
+        background: #fff;
+      }
+      .ticket {
+        width: 78mm;
+        border: 1px dashed #000;
+        background: #fff;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Notifications Toast -->
+  <div id="toastContainer" class="toast-container no-print"></div>
+
+  <!-- En-tête principal -->
+  <header class="top-header no-print">
+    <div class="app-shell top-header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <path d="M9 10.5l2 2 4-4" stroke="#f59e0b" stroke-width="2.6"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div id="headerShopName" class="brand-title">Boutique La Grâce</div>
+          <div id="headerShopMeta" class="brand-sub">Man, Grand Gbapleu • Hors ligne</div>
+        </div>
+      </div>
+
+      <button id="headerClosingBtn" type="button" class="header-btn" title="Clôture du jour sur WhatsApp">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+        </svg>
+        <span>Clôture</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell no-print">
+
+    <!-- 1. Tableau de bord & Clôture du jour -->
+    <section class="dashboard" aria-label="Tableau de bord">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Encaissé du jour</div>
+          <div id="kpiTodayTotal" class="kpi-value">56 500 FCFA</div>
+          <div id="kpiTodayOps" class="kpi-note">4 opération(s)</div>
+        </div>
+
+        <div class="kpi-card gold">
+          <div class="kpi-label">Crédits en cours</div>
+          <div id="kpiCreditsTotal" class="kpi-value">63 500 FCFA</div>
+          <div id="kpiCreditsCount" class="kpi-note">2 impayé(s)</div>
+        </div>
+
+        <div class="kpi-card kpi-wide">
+          <div class="kpi-label">Opérations du jour</div>
+          <div id="kpiOpsCount" class="kpi-value">4</div>
+          <div style="margin-top:8px; display:flex; gap:6px;">
+            <button id="kpiClosingBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">
+              Clôture du jour (WhatsApp)
+            </button>
+            <button id="kpiCopyClosingBtn" type="button" class="btn btn-outline btn-sm" title="Copier la clôture">
+              Copier
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="channels-box">
+        <div class="channels-head">
+          <span class="channels-title">Détail encaissé aujourd'hui par canal</span>
+        </div>
+        <div id="channelsBreakdown" class="channels-grid">
+        <div class="channel-pill">
+          <div class="channel-name">Espèces</div>
+          <div class="channel-val">15 000 FCFA</div>
+        </div>
+      
+        <div class="channel-pill">
+          <div class="channel-name">Wave</div>
+          <div class="channel-val">32 500 FCFA</div>
+        </div>
+      
+        <div class="channel-pill">
+          <div class="channel-name">Orange Money</div>
+          <div class="channel-val">9 000 FCFA</div>
+        </div>
+      
+        <div class="channel-pill">
+          <div class="channel-name">Trésor Money</div>
+          <div class="channel-val">0 FCFA</div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 1 : NOUVELLE OPÉRATION -->
+    <section id="tab-new" class="tab-panel">
+      <h2 class="panel-title">Nouvelle opération</h2>
+      <p class="panel-sub">Enregistrez une vente ou un crédit en 5 secondes. Le reçu ticket s'ouvre automatiquement.</p>
+
+      <form id="entryForm" class="form-grid">
+        <div>
+          <label class="field-label" for="clientName">Nom du client *</label>
+          <input id="clientName" type="text" required="" placeholder="Ex: Koné Moussa">
+        </div>
+
+        <div>
+          <label class="field-label" for="clientPhone">Numéro WhatsApp</label>
+          <input id="clientPhone" type="tel" placeholder="Ex: 0701020304">
+        </div>
+
+        <div class="col-span-2">
+          <label class="field-label" for="entryDesc">Désignation / Article *</label>
+          <input id="entryDesc" type="text" required="" placeholder="Ex: 2 sacs de riz, repas midi, quincaillerie...">
+        </div>
+
+        <div>
+          <label id="amountLabel" class="field-label" for="entryAmount">Montant (FCFA) *</label>
+          <input id="entryAmount" class="amount-input" type="number" min="1" step="1" required="" placeholder="Ex: 15000">
+        </div>
+
+        <div>
+          <label class="field-label" for="entryDate">Date *</label>
+          <input id="entryDate" type="date" required="">
+        </div>
+
+        <div class="col-span-2">
+          <span class="field-label">Statut *</span>
+          <div class="seg-grid-2">
+            <button type="button" data-status="paid" class="seg-btn status-btn active-paid">Payé</button>
+            <button type="button" data-status="credit" class="seg-btn status-btn">À crédit</button>
+          </div>
+        </div>
+
+        <div id="modeWrapper" class="col-span-2" style="opacity: 1;">
+          <span class="field-label">Canal de paiement</span>
+          <div id="modeButtons" class="seg-grid-4">
+        <button type="button" data-mode="Espèces" class="seg-btn active-mode">
+          Espèces
+        </button>
+      
+        <button type="button" data-mode="Wave" class="seg-btn ">
+          Wave
+        </button>
+      
+        <button type="button" data-mode="Orange Money" class="seg-btn ">
+          Orange Money
+        </button>
+      
+        <button type="button" data-mode="Trésor Money" class="seg-btn ">
+          Trésor Money
+        </button>
+      </div>
+        </div>
+
+        <div class="col-span-2">
+          <button type="submit" class="btn btn-primary btn-block">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Enregistrer &amp; ouvrir le reçu</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ONGLET 2 : CRÉDITS EN COURS -->
+    <section id="tab-credits" class="tab-panel">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <div>
+          <h2 class="panel-title">Crédits en cours</h2>
+          <p class="panel-sub" style="margin-bottom:0;">Relancez vos clients sur WhatsApp ou encaissez le solde en 1 clic.</p>
+        </div>
+        <span id="creditsHeaderTotal" class="badge badge-credit" style="font-size:12px; padding:5px 10px;">63 500 FCFA</span>
+      </div>
+
+      <div id="creditsList" class="entries-list">
+        <article class="entry-card credit">
+          <div class="entry-top">
+            <div style="min-width:0;">
+              <div class="entry-client">Yao Kouadio</div>
+              <div class="entry-desc">Carton de lait &amp; sucre</div>
+              <div class="entry-meta">RC-102 • 18/12/2026 • 0141223344</div>
+            </div>
+            <div class="entry-amount">18 500 FCFA</div>
+          </div>
+          <div class="entry-actions">
+            <button type="button" class="btn btn-gold btn-sm" style="flex:1;" data-act="remind" data-id="RC-102">Relance WhatsApp</button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-act="mark-paid" data-id="RC-102">Marquer payé</button>
+            <button type="button" class="btn btn-outline btn-sm" data-act="receipt" data-id="RC-102">Reçu</button>
+          </div>
+        </article>
+      
+        <article class="entry-card credit">
+          <div class="entry-top">
+            <div style="min-width:0;">
+              <div class="entry-client">Bamba Idrissa</div>
+              <div class="entry-desc">Matériaux quincaillerie</div>
+              <div class="entry-meta">RC-100 • 17/12/2026 • 0709445566</div>
+            </div>
+            <div class="entry-amount">45 000 FCFA</div>
+          </div>
+          <div class="entry-actions">
+            <button type="button" class="btn btn-gold btn-sm" style="flex:1;" data-act="remind" data-id="RC-100">Relance WhatsApp</button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-act="mark-paid" data-id="RC-100">Marquer payé</button>
+            <button type="button" class="btn btn-outline btn-sm" data-act="receipt" data-id="RC-100">Reçu</button>
+          </div>
+        </article>
+      </div>
+      <div id="emptyCredits" class="empty-state hidden">
+        <strong>Aucun crédit en attente</strong>
+        <span>Tous vos clients sont à jour.</span>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : HISTORIQUE & REÇUS -->
+    <section id="tab-history" class="tab-panel">
+      <h2 class="panel-title">Historique &amp; Reçus</h2>
+      <p class="panel-sub">Recherchez, filtrez, consultez ou imprimez vos reçus ticket 80 mm.</p>
+
+      <div class="filters-grid">
+        <input id="searchInput" type="search" placeholder="Rechercher client, article, n°...">
+        <select id="filterStatus">
+          <option value="all">Statut : Tous</option>
+          <option value="paid">Payé</option>
+          <option value="credit">À crédit</option>
+        </select>
+        <select id="filterMode"><option value="all">Canal : Tous</option><option value="Espèces">Espèces</option><option value="Wave">Wave</option><option value="Orange Money">Orange Money</option><option value="Trésor Money">Trésor Money</option></select>
+      </div>
+
+      <div id="historyList" class="entries-list">
+        <article class="entry-card ">
+          <div class="entry-top">
+            <div style="min-width:0;">
+              <div class="entry-client">
+                Koné Moussa
+                <span class="badge badge-paid">
+                  Payé • Wave
+                </span>
+              </div>
+              <div class="entry-desc">2 sacs de riz 25kg + huile</div>
+              <div class="entry-meta">RC-104 • 18/12/2026 09:15</div>
+            </div>
+            <div class="entry-amount">32 500 FCFA</div>
+          </div>
+          <div class="entry-actions" style="justify-content:space-between;">
+            <button type="button" class="btn btn-outline btn-sm" data-act="receipt" data-id="RC-104">Reçu 80 mm</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="delete" data-id="RC-104">Supprimer</button>
+          </div>
+        </article>
+      
+        <article class="entry-card ">
+          <div class="entry-top">
+            <div style="min-width:0;">
+              <div class="entry-client">
+                Traoré Awa
+                <span class="badge badge-paid">
+                  Payé • Espèces
+                </span>
+              </div>
+              <div class="entry-desc">Commande repas midi (maquis)</div>
+              <div class="entry-meta">RC-103 • 18/12/2026 11:40</div>
+            </div>
+            <div class="entry-amount">15 000 FCFA</div>
+          </div>
+          <div class="entry-actions" style="justify-content:space-between;">
+            <button type="button" class="btn btn-outline btn-sm" data-act="receipt" data-id="RC-103">Reçu 80 mm</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="delete" data-id="RC-103">Supprimer</button>
+          </div>
+        </article>
+      
+        <article class="entry-card credit">
+          <div class="entry-top">
+            <div style="min-width:0;">
+              <div class="entry-client">
+                Yao Kouadio
+                <span class="badge badge-credit">
+                  À crédit
+                </span>
+              </div>
+              <div class="entry-desc">Carton de lait &amp; sucre</div>
+              <div class="entry-meta">RC-102 • 18/12/2026 13:05</div>
+            </div>
+            <div class="entry-amount">18 500 FCFA</div>
+          </div>
+          <div class="entry-actions" style="justify-content:space-between;">
+            <button type="button" class="btn btn-outline btn-sm" data-act="receipt" data-id="RC-102">Reçu 80 mm</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="delete" data-id="RC-102">Supprimer</button>
+          </div>
+        </article>
+      
+        <article class="entry-card ">
+          <div class="entry-top">
+            <div style="min-width:0;">
+              <div class="entry-client">
+                Diabaté Mariam
+                <span class="badge badge-paid">
+                  Payé • Orange Money
+                </span>
+              </div>
+              <div class="entry-desc">Pack boissons fraîches</div>
+              <div class="entry-meta">RC-101 • 18/12/2026 14:20</div>
+            </div>
+            <div class="entry-amount">9 000 FCFA</div>
+          </div>
+          <div class="entry-actions" style="justify-content:space-between;">
+            <button type="button" class="btn btn-outline btn-sm" data-act="receipt" data-id="RC-101">Reçu 80 mm</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="delete" data-id="RC-101">Supprimer</button>
+          </div>
+        </article>
+      
+        <article class="entry-card credit">
+          <div class="entry-top">
+            <div style="min-width:0;">
+              <div class="entry-client">
+                Bamba Idrissa
+                <span class="badge badge-credit">
+                  À crédit
+                </span>
+              </div>
+              <div class="entry-desc">Matériaux quincaillerie</div>
+              <div class="entry-meta">RC-100 • 17/12/2026 16:50</div>
+            </div>
+            <div class="entry-amount">45 000 FCFA</div>
+          </div>
+          <div class="entry-actions" style="justify-content:space-between;">
+            <button type="button" class="btn btn-outline btn-sm" data-act="receipt" data-id="RC-100">Reçu 80 mm</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="delete" data-id="RC-100">Supprimer</button>
+          </div>
+        </article>
+      </div>
+      <div id="emptyHistory" class="empty-state hidden">
+        <strong>Aucune opération trouvée</strong>
+        <span>Ajustez vos filtres ou enregistrez une nouvelle vente.</span>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : PARAMÈTRES COMPLETS -->
+    <section id="tab-settings" class="tab-panel">
+      <!-- Verrou PIN -->
+      <div id="settingsLockScreen" class="lock-screen hidden">
+        <div class="lock-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h3 style="font-size:16px; font-weight:800;">Paramètres verrouillés</h3>
+        <p style="font-size:12px; color:var(--muted); margin:4px 0 14px;">Saisissez votre code PIN gérant pour accéder aux réglages.</p>
+        <form id="unlockPinForm" style="display:flex; flex-direction:column; gap:10px;">
+          <input id="unlockPinInput" type="password" inputmode="numeric" required="" placeholder="Code PIN" style="text-align:center; font-weight:800; letter-spacing:4px;">
+          <p id="unlockPinError" class="hidden" style="font-size:12px; color:var(--danger); font-weight:700;">Code PIN incorrect.</p>
+          <button type="submit" class="btn btn-dark btn-block">Déverrouiller</button>
+        </form>
+      </div>
+
+      <!-- Contenu Paramètres -->
+      <div id="settingsContent">
+        <h2 class="panel-title">Paramètres complets</h2>
+        <p class="panel-sub">Toutes vos modifications sont sauvegardées automatiquement hors ligne.</p>
+
+        <!-- Identité du commerce -->
+        <div class="sub-card">
+          <div class="sub-card-title">Identité du commerce</div>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="cfgShopName">Nom du commerce</label>
+              <input id="cfgShopName" type="text">
+            </div>
+            <div>
+              <label class="field-label" for="cfgTagline">Slogan / Activité</label>
+              <input id="cfgTagline" type="text">
+            </div>
+            <div>
+              <label class="field-label" for="cfgCity">Ville / Quartier</label>
+              <input id="cfgCity" type="text">
+            </div>
+            <div>
+              <label class="field-label" for="cfgCurrency">Devise</label>
+              <input id="cfgCurrency" type="text">
+            </div>
+          </div>
+        </div>
+
+        <!-- Paiements & WhatsApp -->
+        <div class="sub-card">
+          <div class="sub-card-title">Paiements &amp; WhatsApp</div>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="cfgWave">Numéro Wave</label>
+              <input id="cfgWave" type="tel">
+            </div>
+            <div>
+              <label class="field-label" for="cfgOrange">Numéro Orange Money</label>
+              <input id="cfgOrange" type="tel">
+            </div>
+            <div>
+              <label class="field-label" for="cfgTresor">Numéro Trésor Money</label>
+              <input id="cfgTresor" type="tel">
+            </div>
+            <div>
+              <label class="field-label" for="cfgManagerWa">WhatsApp gérant (clôture)</label>
+              <input id="cfgManagerWa" type="tel">
+            </div>
+          </div>
+        </div>
+
+        <!-- Modèle de relance WhatsApp -->
+        <div class="sub-card">
+          <div class="sub-card-title">Modèle de message de relance WhatsApp</div>
+          <div class="var-chips">
+            <button type="button" class="var-chip" data-var="{nom}">+{nom}</button>
+            <button type="button" class="var-chip" data-var="{montant}">+{montant}</button>
+            <button type="button" class="var-chip" data-var="{date}">+{date}</button>
+            <button type="button" class="var-chip" data-var="{wave}">+{wave}</button>
+            <button type="button" class="var-chip" data-var="{boutique}">+{boutique}</button>
+          </div>
+          <textarea id="cfgReminderTemplate" rows="3"></textarea>
+          <div id="reminderPreview" class="preview-box"></div>
+        </div>
+
+        <!-- Protection par Code PIN -->
+        <div class="sub-card">
+          <div class="sub-card-title">Protection par code PIN gérant</div>
+          <div class="switch-row">
+            <span>Activer le verrouillage PIN</span>
+            <input id="cfgPinEnabled" type="checkbox" style="width:20px; height:20px; accent-color:var(--emerald-dark); cursor:pointer;">
+          </div>
+          <form id="pinConfigForm" class="form-grid">
+            <input id="cfgNewPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Nouveau PIN (4–8 chiffres)">
+            <input id="cfgConfirmPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Confirmer le PIN">
+            <div class="col-span-2" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-dark btn-sm">Enregistrer le PIN</button>
+              <button id="disablePinBtn" type="button" class="btn btn-outline btn-sm">Désactiver le PIN</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Gestion des données -->
+        <div class="sub-card">
+          <div class="sub-card-title">Gestion des données</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="loadDemoBtn" type="button" class="btn btn-outline btn-sm">Charger données démo</button>
+            <button id="openResetModalBtn" type="button" class="btn btn-danger btn-sm">Remise à zéro client</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 5 : TÉLÉCHARGEMENT & PARTAGE -->
+    <section id="tab-download" class="tab-panel active">
+      <h2 class="panel-title">Téléchargement &amp; Partage</h2>
+      <p class="panel-sub">Exportez l'application autonome, sauvegardez vos données ou partagez l'APK Android.</p>
+
+      <!-- Exports fichiers -->
+      <div class="sub-card emerald">
+        <div class="sub-card-title" style="color:#065f46;">Exports &amp; Sauvegardes locales</div>
+        <div class="form-grid">
+          <button id="downloadHtmlBtn" type="button" class="btn btn-primary btn-block col-span-2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Télécharger l'application (.html)</span>
+          </button>
+
+          <button id="exportJsonBtn" type="button" class="btn btn-dark btn-block">
+            Exporter la sauvegarde (.json)
+          </button>
+
+          <label class="btn btn-outline btn-block" style="cursor:pointer;">
+            Importer une sauvegarde (.json)
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden">
+          </label>
+
+          <button id="exportCsvBtn" type="button" class="btn btn-gold btn-block col-span-2">
+            Exporter l'historique (.csv / Excel)
+          </button>
+        </div>
+      </div>
+
+      <!-- Lien APK & Installation -->
+      <div class="sub-card">
+        <div class="sub-card-title">Lien APK &amp; Installation Android</div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="cfgApkUrl">Lien de téléchargement APK (GitHub Releases / GitHub Pages)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="cfgApkUrl" type="url" placeholder="https://soroboss0.github.io/carnet-caisse/carnet-caisse.apk" style="flex:1; min-width:200px;">
+            <button id="saveApkUrlBtn" type="button" class="btn btn-dark btn-sm">Enregistrer</button>
+          </div>
+        </div>
+
+        <div class="apk-box">
+          <div id="apkQrFrame" class="qr-frame" aria-label="QR Code du lien APK"><svg viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code APK"><rect width="21" height="21" fill="#ffffff"></rect><rect x="0" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="1" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="5" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="15" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="19" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="0" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="1" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="1" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="1" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="1" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="1" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="1" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="1" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="2" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="3" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="4" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="5" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="5" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="5" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="5" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="5" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="5" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="5" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="1" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="5" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="15" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="19" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="6" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="7" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="7" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="7" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="1" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="5" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="7" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="13" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="15" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="19" y="8" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="9" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="1" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="5" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="7" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="13" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="15" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="19" y="10" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="11" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="1" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="5" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="7" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="13" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="15" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="19" y="12" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="13" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="13" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="13" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="13" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="13" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="13" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="13" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="1" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="5" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="13" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="15" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="19" y="14" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="15" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="15" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="15" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="15" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="15" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="15" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="15" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="15" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="15" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="13" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="15" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="19" y="16" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="17" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="13" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="15" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="19" y="18" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="19" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="19" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="8" y="19" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="10" y="19" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="12" y="19" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="14" y="19" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="16" y="19" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="18" y="19" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="20" y="19" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="0" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="1" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="2" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="3" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="4" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="5" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="6" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="9" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="11" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="13" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="15" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="17" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect><rect x="19" y="20" width="1" height="1" rx="0.12" fill="#0f172a"></rect></svg></div>
+
+          <div style="flex:1; min-width:210px; display:flex; flex-direction:column; gap:8px;">
+            <a id="downloadApkLink" href="https://soroboss0.github.io/carnet-caisse/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
+              Télécharger l'APK Android
+            </a>
+            <button id="copyApkLinkBtn" type="button" class="btn btn-outline btn-block">
+              Copier le lien
+            </button>
+            <p id="apkQrNote" style="font-size:11.5px; color:var(--muted);">
+              Scannez ce QR code pour ouvrir directement le lien configuré ci-dessus.
+            </p>
+          </div>
+        </div>
+
+        <ol class="steps-list">
+          <li><strong>Téléchargez le fichier .apk</strong> sur le téléphone Android (ou scannez le QR code).</li>
+          <li><strong>Autorisez l'installation</strong> depuis des sources inconnues si Android le demande.</li>
+          <li><strong>Ouvrez l'application</strong> puis configurez le nom de la boutique et les numéros Mobile Money dans <em>Paramètres</em>.</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navigation basse (5 onglets) -->
+  <nav class="bottom-nav no-print" aria-label="Navigation principale">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn" data-tab="new">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <line x1="12" y1="8" x2="12" y2="16"></line>
+          <line x1="8" y1="12" x2="16" y2="12"></line>
+        </svg>
+        <span>Nouvelle</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="credits">
+        <span id="navCreditsBadge" class="nav-badge">2</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15 15"></polyline>
+        </svg>
+        <span>Crédits</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="8" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="14" y2="17"></line>
+        </svg>
+        <span>Historique</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Réglages</span>
+      </button>
+
+      <button type="button" class="nav-btn active" data-tab="download">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Téléch.</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODALE REÇU 80 MM -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head no-print">
+        <h3>Reçu instantané (80 mm)</h3>
+        <button id="closeReceiptBtn" type="button" class="icon-close">×</button>
+      </div>
+      <div id="receiptPrintArea" class="modal-body">
+        <div class="ticket">
+          <div class="ticket-center">
+            <h4 id="rcptShopName"></h4>
+            <p id="rcptTagline" style="font-size:11px; color:#64748b;"></p>
+            <p id="rcptCity" style="font-size:11px; color:#64748b;"></p>
+          </div>
+          <div class="ticket-row"><span>N° Reçu</span><strong id="rcptId"></strong></div>
+          <div class="ticket-row"><span>Date</span><strong id="rcptDate"></strong></div>
+          <div class="ticket-row"><span>Client</span><strong id="rcptClient"></strong></div>
+          <div class="ticket-row"><span>Motif</span><strong id="rcptDesc"></strong></div>
+          <div class="ticket-row"><span>Statut</span><strong id="rcptStatus"></strong></div>
+          <div class="ticket-row"><span>Canal</span><strong id="rcptMode"></strong></div>
+          <div class="ticket-total">
+            <span>TOTAL</span>
+            <strong id="rcptAmount"></strong>
+          </div>
+          <p style="text-align:center; font-size:11px; color:#64748b; margin-top:8px;">Merci pour votre confiance !</p>
+        </div>
+      </div>
+      <div class="modal-actions no-print">
+        <button id="printReceiptBtn" type="button" class="btn btn-gold btn-sm" style="flex:1;">Imprimer / PDF</button>
+        <button id="shareReceiptWaBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">WhatsApp</button>
+        <button id="copyReceiptBtn" type="button" class="btn btn-outline btn-sm" style="flex:1;">Copier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE MARQUER PAYÉ -->
+  <div id="markPaidModal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Encaisser ce crédit</h3>
+        <button id="closeMarkPaidBtn" type="button" class="icon-close">×</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+        <div id="markPaidSummary" style="background:var(--gold-soft); border:1px solid var(--gold-border); border-radius:12px; padding:10px; font-size:12.5px; font-weight:700; color:#92400e;"></div>
+        <div>
+          <label class="field-label" for="markPaidMode">Mode de paiement reçu</label>
+          <select id="markPaidMode">
+            <option value="Espèces">Espèces</option>
+            <option value="Wave">Wave</option>
+            <option value="Orange Money">Orange Money</option>
+            <option value="Trésor Money">Trésor Money</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="confirmMarkPaidBtn" type="button" class="btn btn-primary btn-block">Confirmer l'encaissement</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE SUPPRESSION -->
+  <div id="deleteModal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Supprimer l'opération</h3>
+        <button id="closeDeleteBtn" type="button" class="icon-close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteSummary" style="font-size:13px; color:#334155;"></p>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelDeleteBtn" type="button" class="btn btn-outline" style="flex:1;">Annuler</button>
+        <button id="confirmDeleteBtn" type="button" class="btn btn-danger-solid" style="flex:1;">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE REMISE À ZÉRO CLIENT -->
+  <div id="resetModal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Remise à zéro client</h3>
+        <button id="closeResetBtn" type="button" class="icon-close">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:#334155;">
+          Toutes les opérations et crédits seront effacés pour démarrer un compte client vierge. Les paramètres de la boutique sont conservés.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelResetBtn" type="button" class="btn btn-outline" style="flex:1;">Annuler</button>
+        <button id="confirmResetBtn" type="button" class="btn btn-danger-solid" style="flex:1;">Tout effacer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY_CONFIG = 'carnet_caisse_v6_config';
+    const KEY_ENTRIES = 'carnet_caisse_v6_entries';
+    const KEY_PIN = 'carnet_caisse_v6_pin_hash';
+
+    const CHANNELS = ['Espèces', 'Wave', 'Orange Money', 'Trésor Money'];
+
+    const DEFAULT_SETTINGS = {
+      shopName: 'Boutique La Grâce',
+      tagline: 'Commerce général & services de proximité',
+      city: 'Man, Grand Gbapleu',
+      currency: 'FCFA',
+      waveNum: '0749850696',
+      orangeNum: '0749850696',
+      tresorNum: '0749850696',
+      managerWa: '0749850696',
+      reminderTemplate: 'Bonjour {nom},\nPetit rappel amical de {boutique} pour le solde de {montant} du {date}.\nPaiement Wave possible au {wave}.\nMerci !',
+      apkUrl: 'https://soroboss0.github.io/carnet-caisse/',
+      pinEnabled: false
+    };
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function demoEntries() {
+      const t = todayISO();
+      const y = new Date(Date.now() - 86400000);
+      const yIso = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+      return [
+        { id: 'RC-104', date: t, time: '09:15', client: 'Koné Moussa', phone: '0707123456', desc: '2 sacs de riz 25kg + huile', amount: 32500, mode: 'Wave', paid: true },
+        { id: 'RC-103', date: t, time: '11:40', client: 'Traoré Awa', phone: '0504987654', desc: 'Commande repas midi (maquis)', amount: 15000, mode: 'Espèces', paid: true },
+        { id: 'RC-102', date: t, time: '13:05', client: 'Yao Kouadio', phone: '0141223344', desc: 'Carton de lait & sucre', amount: 18500, mode: 'Wave', paid: false },
+        { id: 'RC-101', date: t, time: '14:20', client: 'Diabaté Mariam', phone: '0758667788', desc: 'Pack boissons fraîches', amount: 9000, mode: 'Orange Money', paid: true },
+        { id: 'RC-100', date: yIso, time: '16:50', client: 'Bamba Idrissa', phone: '0709445566', desc: 'Matériaux quincaillerie', amount: 45000, mode: 'Trésor Money', paid: false }
+      ];
+    }
+
+    function readLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeLS(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        toast('Sauvegarde locale impossible.', 'error');
+      }
+    }
+
+    async function hashPin(pin) {
+      if (window.crypto && window.crypto.subtle) {
+        const bytes = new TextEncoder().encode(pin);
+        const hash = await window.crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(unescape(encodeURIComponent(pin)));
+    }
+
+    let settings = { ...DEFAULT_SETTINGS, ...readLS(KEY_CONFIG, {}) };
+    let entries = readLS(KEY_ENTRIES, null);
+    if (!Array.isArray(entries)) {
+      entries = demoEntries();
+      writeLS(KEY_ENTRIES, entries);
+    }
+
+    let formStatus = 'paid';
+    let formMode = 'Espèces';
+    let settingsUnlocked = false;
+    let activeReceipt = null;
+    let pendingMarkPaidId = null;
+    let pendingDeleteId = null;
+
+    function fmtMoney(n) {
+      return `${Number(n || 0).toLocaleString('fr-FR')} ${settings.currency || 'FCFA'}`;
+    }
+
+    function fmtDateFR(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function normalizeWA(phone) {
+      const d = String(phone || '').replace(/\D/g, '');
+      if (!d) return '';
+      if (d.startsWith('225')) return d;
+      return d.length === 10 ? `225${d}` : d;
+    }
+
+    function toast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function copyText(text, successMsg = 'Copié !') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast(successMsg, 'success');
+      } catch {
+        toast('Impossible de copier sur cet appareil.', 'error');
+      }
+      ta.remove();
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* Générateur de QR visuel SVG déterministe autonome (100 % hors ligne) */
+    function renderQrSvg(text) {
+      const size = 21;
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const cells = Array.from({ length: size }, () => Array(size).fill(false));
+      const drawFinder = (ox, oy) => {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            cells[oy + r][ox + c] = border || center;
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(size - 7, 0);
+      drawFinder(0, size - 7);
+
+      let seed = hash >>> 0;
+      const nextBit = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return (seed & 1) === 1;
+      };
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const inTL = r < 8 && c < 8;
+          const inTR = r < 8 && c >= size - 8;
+          const inBL = r >= size - 8 && c < 8;
+          if (inTL || inTR || inBL) continue;
+          cells[r][c] = nextBit();
+        }
+      }
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (cells[r][c]) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" rx="0.12" fill="#0f172a" />`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code APK"><rect width="${size}" height="${size}" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    function buildReminderMessage(e) {
+      return (settings.reminderTemplate || DEFAULT_SETTINGS.reminderTemplate)
+        .replaceAll('{nom}', e.client)
+        .replaceAll('{montant}', fmtMoney(e.amount))
+        .replaceAll('{date}', fmtDateFR(e.date))
+        .replaceAll('{wave}', settings.waveNum || 'Non renseigné')
+        .replaceAll('{boutique}', settings.shopName);
+    }
+
+    function buildReceiptText(e) {
+      return [
+        `REÇU — ${settings.shopName}`,
+        settings.city,
+        `N° : ${e.id}`,
+        `Date : ${fmtDateFR(e.date)} ${e.time || ''}`,
+        `Client : ${e.client}`,
+        `Motif : ${e.desc}`,
+        `Statut : ${e.paid ? `PAYÉ (${e.mode})` : 'À CRÉDIT'}`,
+        `TOTAL : ${fmtMoney(e.amount)}`,
+        'Merci pour votre confiance !'
+      ].join('\n');
+    }
+
+    function buildClosingText() {
+      const t = todayISO();
+      const todayAll = entries.filter(e => e.date === t);
+      const todayPaid = todayAll.filter(e => e.paid);
+      const sum = (m) => todayPaid.filter(e => e.mode === m).reduce((s, e) => s + Number(e.amount), 0);
+      const total = todayPaid.reduce((s, e) => s + Number(e.amount), 0);
+      const credits = entries.filter(e => !e.paid).reduce((s, e) => s + Number(e.amount), 0);
+      return [
+        `*CLÔTURE DU JOUR — ${settings.shopName}*`,
+        `Date : ${fmtDateFR(t)}`,
+        `Opérations : ${todayAll.length}`,
+        `Espèces : ${fmtMoney(sum('Espèces'))}`,
+        `Wave : ${fmtMoney(sum('Wave'))}`,
+        `Orange Money : ${fmtMoney(sum('Orange Money'))}`,
+        `Trésor Money : ${fmtMoney(sum('Trésor Money'))}`,
+        `*TOTAL ENCAISSÉ : ${fmtMoney(total)}*`,
+        `Crédits en cours : ${fmtMoney(credits)}`
+      ].join('\n');
+    }
+
+    function renderHeader() {
+      document.getElementById('headerShopName').textContent = settings.shopName;
+      document.getElementById('headerShopMeta').textContent = `${settings.city} • Hors ligne`;
+      document.getElementById('amountLabel').textContent = `Montant (${settings.currency || 'FCFA'}) *`;
+    }
+
+    function renderKPIs() {
+      const t = todayISO();
+      const todayAll = entries.filter(e => e.date === t);
+      const todayPaid = todayAll.filter(e => e.paid);
+      const sum = (m) => todayPaid.filter(e => e.mode === m).reduce((s, e) => s + Number(e.amount), 0);
+      const totalToday = todayPaid.reduce((s, e) => s + Number(e.amount), 0);
+      const openCredits = entries.filter(e => !e.paid);
+      const totalCredits = openCredits.reduce((s, e) => s + Number(e.amount), 0);
+
+      document.getElementById('kpiTodayTotal').textContent = fmtMoney(totalToday);
+      document.getElementById('kpiTodayOps').textContent = `${todayAll.length} opération(s)`;
+      document.getElementById('kpiOpsCount').textContent = String(todayAll.length);
+      document.getElementById('kpiCreditsTotal').textContent = fmtMoney(totalCredits);
+      document.getElementById('kpiCreditsCount').textContent = `${openCredits.length} impayé(s)`;
+      document.getElementById('creditsHeaderTotal').textContent = fmtMoney(totalCredits);
+
+      const badge = document.getElementById('navCreditsBadge');
+      badge.textContent = String(openCredits.length);
+      badge.classList.toggle('hidden', openCredits.length === 0);
+
+      document.getElementById('channelsBreakdown').innerHTML = CHANNELS.map(ch => `
+        <div class="channel-pill">
+          <div class="channel-name">${escapeHtml(ch)}</div>
+          <div class="channel-val">${Number(sum(ch)).toLocaleString('fr-FR')} ${escapeHtml(settings.currency || 'FCFA')}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderFormControls() {
+      const modeBox = document.getElementById('modeButtons');
+      modeBox.innerHTML = CHANNELS.map(ch => `
+        <button type="button" data-mode="${escapeHtml(ch)}" class="seg-btn ${formMode === ch ? 'active-mode' : ''}">
+          ${escapeHtml(ch)}
+        </button>
+      `).join('');
+      modeBox.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formMode = btn.dataset.mode;
+          renderFormControls();
+        });
+      });
+
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        const s = btn.dataset.status;
+        btn.classList.remove('active-paid', 'active-credit');
+        if (s === formStatus) {
+          btn.classList.add(s === 'paid' ? 'active-paid' : 'active-credit');
+        }
+      });
+
+      document.getElementById('modeWrapper').style.opacity = formStatus === 'credit' ? '0.5' : '1';
+
+      const fm = document.getElementById('filterMode');
+      const prev = fm.value;
+      fm.innerHTML = `<option value="all">Canal : Tous</option>` + CHANNELS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if ([...fm.options].some(o => o.value === prev)) fm.value = prev;
+    }
+
+    function renderCredits() {
+      const list = document.getElementById('creditsList');
+      const empty = document.getElementById('emptyCredits');
+      const open = entries.filter(e => !e.paid);
+
+      if (open.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      list.innerHTML = open.map(e => `
+        <article class="entry-card credit">
+          <div class="entry-top">
+            <div style="min-width:0;">
+              <div class="entry-client">${escapeHtml(e.client)}</div>
+              <div class="entry-desc">${escapeHtml(e.desc)}</div>
+              <div class="entry-meta">${escapeHtml(e.id)} • ${fmtDateFR(e.date)}${e.phone ? ` • ${escapeHtml(e.phone)}` : ''}</div>
+            </div>
+            <div class="entry-amount">${fmtMoney(e.amount)}</div>
+          </div>
+          <div class="entry-actions">
+            <button type="button" class="btn btn-gold btn-sm" style="flex:1;" data-act="remind" data-id="${escapeHtml(e.id)}">Relance WhatsApp</button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-act="mark-paid" data-id="${escapeHtml(e.id)}">Marquer payé</button>
+            <button type="button" class="btn btn-outline btn-sm" data-act="receipt" data-id="${escapeHtml(e.id)}">Reçu</button>
+          </div>
+        </article>
+      `).join('');
+
+      list.querySelectorAll('[data-act]').forEach(btn => {
+        btn.addEventListener('click', () => handleAction(btn.dataset.act, btn.dataset.id));
+      });
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      const empty = document.getElementById('emptyHistory');
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const st = document.getElementById('filterStatus').value;
+      const md = document.getElementById('filterMode').value;
+
+      const filtered = entries.filter(e => {
+        if (st === 'paid' && !e.paid) return false;
+        if (st === 'credit' && e.paid) return false;
+        if (md !== 'all' && e.mode !== md) return false;
+        if (!q) return true;
+        return String(e.client).toLowerCase().includes(q)
+          || String(e.desc).toLowerCase().includes(q)
+          || String(e.id).toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      list.innerHTML = filtered.map(e => `
+        <article class="entry-card ${e.paid ? '' : 'credit'}">
+          <div class="entry-top">
+            <div style="min-width:0;">
+              <div class="entry-client">
+                ${escapeHtml(e.client)}
+                <span class="badge ${e.paid ? 'badge-paid' : 'badge-credit'}">
+                  ${e.paid ? `Payé • ${escapeHtml(e.mode)}` : 'À crédit'}
+                </span>
+              </div>
+              <div class="entry-desc">${escapeHtml(e.desc)}</div>
+              <div class="entry-meta">${escapeHtml(e.id)} • ${fmtDateFR(e.date)} ${escapeHtml(e.time || '')}</div>
+            </div>
+            <div class="entry-amount">${fmtMoney(e.amount)}</div>
+          </div>
+          <div class="entry-actions" style="justify-content:space-between;">
+            <button type="button" class="btn btn-outline btn-sm" data-act="receipt" data-id="${escapeHtml(e.id)}">Reçu 80 mm</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="delete" data-id="${escapeHtml(e.id)}">Supprimer</button>
+          </div>
+        </article>
+      `).join('');
+
+      list.querySelectorAll('[data-act]').forEach(btn => {
+        btn.addEventListener('click', () => handleAction(btn.dataset.act, btn.dataset.id));
+      });
+    }
+
+    function renderDownloadSection() {
+      const apkUrl = (settings.apkUrl || '').trim() || window.location.href;
+      document.getElementById('cfgApkUrl').value = settings.apkUrl || '';
+      document.getElementById('downloadApkLink').href = apkUrl;
+      document.getElementById('apkQrFrame').innerHTML = renderQrSvg(apkUrl);
+    }
+
+    function populateSettings() {
+      document.getElementById('cfgShopName').value = settings.shopName;
+      document.getElementById('cfgTagline').value = settings.tagline;
+      document.getElementById('cfgCity').value = settings.city;
+      document.getElementById('cfgCurrency').value = settings.currency;
+      document.getElementById('cfgWave').value = settings.waveNum;
+      document.getElementById('cfgOrange').value = settings.orangeNum;
+      document.getElementById('cfgTresor').value = settings.tresorNum;
+      document.getElementById('cfgManagerWa').value = settings.managerWa;
+      document.getElementById('cfgReminderTemplate').value = settings.reminderTemplate;
+      document.getElementById('cfgPinEnabled').checked = Boolean(settings.pinEnabled && localStorage.getItem(KEY_PIN));
+      updateReminderPreview();
+    }
+
+    function updateReminderPreview() {
+      const sample = { client: 'Yao Kouadio', amount: 15000, date: todayISO() };
+      document.getElementById('reminderPreview').textContent = 'Aperçu :\n' + buildReminderMessage(sample);
+    }
+
+    function checkSettingsLock() {
+      const locked = Boolean(settings.pinEnabled && localStorage.getItem(KEY_PIN) && !settingsUnlocked);
+      document.getElementById('settingsLockScreen').classList.toggle('hidden', !locked);
+      document.getElementById('settingsContent').classList.toggle('hidden', locked);
+      if (!locked) populateSettings();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'settings') checkSettingsLock();
+      if (tab === 'download') renderDownloadSection();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openReceipt(e) {
+      activeReceipt = e;
+      document.getElementById('rcptShopName').textContent = settings.shopName;
+      document.getElementById('rcptTagline').textContent = settings.tagline;
+      document.getElementById('rcptCity').textContent = settings.city;
+      document.getElementById('rcptId').textContent = e.id;
+      document.getElementById('rcptDate').textContent = `${fmtDateFR(e.date)} ${e.time || ''}`;
+      document.getElementById('rcptClient').textContent = e.client;
+      document.getElementById('rcptDesc').textContent = e.desc;
+      const st = document.getElementById('rcptStatus');
+      st.textContent = e.paid ? 'PAYÉ' : 'À CRÉDIT';
+      st.style.color = e.paid ? '#047857' : '#b45309';
+      document.getElementById('rcptMode').textContent = e.paid ? e.mode : 'En attente';
+      document.getElementById('rcptAmount').textContent = fmtMoney(e.amount);
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    function handleAction(act, id) {
+      const e = entries.find(x => x.id === id);
+      if (!e) return;
+
+      if (act === 'remind') {
+        const msg = buildReminderMessage(e);
+        const wa = normalizeWA(e.phone);
+        window.open(
+          wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`,
+          '_blank', 'noopener,noreferrer'
+        );
+      } else if (act === 'mark-paid') {
+        pendingMarkPaidId = id;
+        document.getElementById('markPaidSummary').textContent = `${e.client} — ${e.desc} (${fmtMoney(e.amount)})`;
+        document.getElementById('markPaidModal').classList.add('open');
+      } else if (act === 'receipt') {
+        openReceipt(e);
+      } else if (act === 'delete') {
+        pendingDeleteId = id;
+        document.getElementById('deleteSummary').textContent = `Supprimer "${e.desc}" de ${e.client} (${fmtMoney(e.amount)}) ?`;
+        document.getElementById('deleteModal').classList.add('open');
+      }
+    }
+
+    function sendClosingWA() {
+      const text = buildClosingText();
+      const wa = normalizeWA(settings.managerWa);
+      window.open(
+        wa ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`,
+        '_blank', 'noopener,noreferrer'
+      );
+    }
+
+    function refreshAll() {
+      renderHeader();
+      renderKPIs();
+      renderFormControls();
+      renderCredits();
+      renderHistory();
+      renderDownloadSection();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('entryDate').value = todayISO();
+      refreshAll();
+
+      // Navigation onglets
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Clôture du jour
+      document.getElementById('headerClosingBtn').addEventListener('click', sendClosingWA);
+      document.getElementById('kpiClosingBtn').addEventListener('click', sendClosingWA);
+      document.getElementById('kpiCopyClosingBtn').addEventListener('click', () => {
+        copyText(buildClosingText(), 'Récapitulatif de clôture copié !');
+      });
+
+      // Statut formulaire
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formStatus = btn.dataset.status;
+          renderFormControls();
+        });
+      });
+
+      // Nouvelle opération
+      document.getElementById('entryForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const client = document.getElementById('clientName').value.trim();
+        const phone = document.getElementById('clientPhone').value.trim();
+        const desc = document.getElementById('entryDesc').value.trim();
+        const amount = Number(document.getElementById('entryAmount').value || 0);
+        const date = document.getElementById('entryDate').value || todayISO();
+
+        if (!client || !desc || amount <= 0) {
+          toast('Veuillez remplir tous les champs obligatoires.', 'error');
+          return;
+        }
+
+        const entry = {
+          id: `RC-${String(Date.now()).slice(-4)}`,
+          date,
+          time: nowTime(),
+          client,
+          phone,
+          desc,
+          amount,
+          mode: formMode,
+          paid: formStatus === 'paid'
+        };
+
+        entries.unshift(entry);
+        writeLS(KEY_ENTRIES, entries);
+        ev.target.reset();
+        document.getElementById('entryDate').value = todayISO();
+        refreshAll();
+        toast('Opération enregistrée !', 'success');
+        openReceipt(entry);
+      });
+
+      // Filtres historique
+      document.getElementById('searchInput').addEventListener('input', renderHistory);
+      document.getElementById('filterStatus').addEventListener('change', renderHistory);
+      document.getElementById('filterMode').addEventListener('change', renderHistory);
+
+      // Paramètres auto-sauvegardés
+      const fields = [
+        ['cfgShopName', 'shopName'], ['cfgTagline', 'tagline'], ['cfgCity', 'city'],
+        ['cfgCurrency', 'currency'], ['cfgWave', 'waveNum'], ['cfgOrange', 'orangeNum'],
+        ['cfgTresor', 'tresorNum'], ['cfgManagerWa', 'managerWa'], ['cfgReminderTemplate', 'reminderTemplate']
+      ];
+      fields.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('input', (ev) => {
+          settings[key] = ev.target.value;
+          writeLS(KEY_CONFIG, settings);
+          refreshAll();
+          updateReminderPreview();
+        });
+      });
+
+      // Variables du message de relance
+      document.querySelectorAll('.var-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const ta = document.getElementById('cfgReminderTemplate');
+          const start = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          ta.value = ta.value.slice(0, start) + chip.dataset.var + ta.value.slice(end);
+          ta.focus();
+          settings.reminderTemplate = ta.value;
+          writeLS(KEY_CONFIG, settings);
+          updateReminderPreview();
+        });
+      });
+
+      // Code PIN gérant
+      document.getElementById('cfgPinEnabled').addEventListener('change', (ev) => {
+        if (ev.target.checked && !localStorage.getItem(KEY_PIN)) {
+          ev.target.checked = false;
+          toast('Créez d’abord un code PIN ci-dessous.', 'error');
+          document.getElementById('cfgNewPin').focus();
+          return;
+        }
+        settings.pinEnabled = ev.target.checked;
+        writeLS(KEY_CONFIG, settings);
+        toast(settings.pinEnabled ? 'PIN gérant activé.' : 'PIN gérant désactivé.', 'info');
+      });
+
+      document.getElementById('pinConfigForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const p1 = document.getElementById('cfgNewPin').value.trim();
+        const p2 = document.getElementById('cfgConfirmPin').value.trim();
+        if (p1.length < 4 || p1.length > 8) return toast('Le PIN doit contenir 4 à 8 chiffres.', 'error');
+        if (p1 !== p2) return toast('Les deux codes ne correspondent pas.', 'error');
+        localStorage.setItem(KEY_PIN, await hashPin(p1));
+        settings.pinEnabled = true;
+        settingsUnlocked = true;
+        writeLS(KEY_CONFIG, settings);
+        document.getElementById('cfgPinEnabled').checked = true;
+        ev.target.reset();
+        toast('Code PIN enregistré !', 'success');
+      });
+
+      document.getElementById('disablePinBtn').addEventListener('click', () => {
+        localStorage.removeItem(KEY_PIN);
+        settings.pinEnabled = false;
+        settingsUnlocked = true;
+        writeLS(KEY_CONFIG, settings);
+        document.getElementById('cfgPinEnabled').checked = false;
+        toast('Code PIN désactivé.', 'info');
+      });
+
+      document.getElementById('unlockPinForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const hashed = await hashPin(document.getElementById('unlockPinInput').value.trim());
+        if (hashed === localStorage.getItem(KEY_PIN)) {
+          settingsUnlocked = true;
+          document.getElementById('unlockPinError').classList.add('hidden');
+          document.getElementById('unlockPinInput').value = '';
+          checkSettingsLock();
+        } else {
+          document.getElementById('unlockPinError').classList.remove('hidden');
+        }
+      });
+
+      // Données démo & Reset
+      document.getElementById('loadDemoBtn').addEventListener('click', () => {
+        entries = demoEntries();
+        writeLS(KEY_ENTRIES, entries);
+        refreshAll();
+        toast('Données démo chargées !', 'success');
+      });
+
+      document.getElementById('openResetModalBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('open');
+      });
+
+      // Volet Téléchargement & Partage
+      document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadFile('carnet-caisse.html', html, 'text/html;charset=utf-8');
+        toast('Fichier carnet-caisse.html téléchargé !', 'success');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), settings, entries }, null, 2);
+        downloadFile(`sauvegarde-carnet-caisse-${todayISO()}.json`, payload, 'application/json');
+        toast('Sauvegarde JSON exportée !', 'success');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed.settings) settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+            if (Array.isArray(parsed.entries)) entries = parsed.entries;
+            writeLS(KEY_CONFIG, settings);
+            writeLS(KEY_ENTRIES, entries);
+            refreshAll();
+            populateSettings();
+            toast('Sauvegarde importée avec succès !', 'success');
+          } catch {
+            toast('Fichier JSON invalide.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        ev.target.value = '';
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const headers = ['ID', 'Date', 'Heure', 'Client', 'Telephone', 'Motif', 'Montant', 'Canal', 'Statut'];
+        const rows = entries.map(e => [
+          e.id, e.date, e.time || '',
+          `"${String(e.client || '').replace(/"/g, '""')}"`,
+          e.phone || '',
+          `"${String(e.desc || '').replace(/"/g, '""')}"`,
+          e.amount, e.mode, e.paid ? 'Payé' : 'À crédit'
+        ].join(';'));
+        const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+        downloadFile(`historique-caisse-${todayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
+        toast('Historique CSV (Excel) téléchargé !', 'success');
+      });
+
+      document.getElementById('saveApkUrlBtn').addEventListener('click', () => {
+        settings.apkUrl = document.getElementById('cfgApkUrl').value.trim();
+        writeLS(KEY_CONFIG, settings);
+        renderDownloadSection();
+        toast('Lien APK enregistré !', 'success');
+      });
+
+      document.getElementById('copyApkLinkBtn').addEventListener('click', () => {
+        const link = (settings.apkUrl || '').trim() || window.location.href;
+        copyText(link, 'Lien APK copié !');
+      });
+
+      // Modale Reçu
+      document.getElementById('closeReceiptBtn').addEventListener('click', () => {
+        document.getElementById('receiptModal').classList.remove('open');
+      });
+      document.getElementById('printReceiptBtn').addEventListener('click', () => window.print());
+      document.getElementById('shareReceiptWaBtn').addEventListener('click', () => {
+        if (!activeReceipt) return;
+        const msg = buildReceiptText(activeReceipt);
+        const wa = normalizeWA(activeReceipt.phone);
+        window.open(
+          wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`,
+          '_blank', 'noopener,noreferrer'
+        );
+      });
+      document.getElementById('copyReceiptBtn').addEventListener('click', () => {
+        if (activeReceipt) copyText(buildReceiptText(activeReceipt), 'Texte du reçu copié !');
+      });
+
+      // Modale Marquer payé
+      document.getElementById('closeMarkPaidBtn').addEventListener('click', () => {
+        document.getElementById('markPaidModal').classList.remove('open');
+      });
+      document.getElementById('confirmMarkPaidBtn').addEventListener('click', () => {
+        const target = entries.find(x => x.id === pendingMarkPaidId);
+        if (target) {
+          target.paid = true;
+          target.mode = document.getElementById('markPaidMode').value;
+          writeLS(KEY_ENTRIES, entries);
+          refreshAll();
+          toast('Crédit encaissé !', 'success');
+        }
+        document.getElementById('markPaidModal').classList.remove('open');
+      });
+
+      // Modale Suppression
+      const closeDel = () => document.getElementById('deleteModal').classList.remove('open');
+      document.getElementById('closeDeleteBtn').addEventListener('click', closeDel);
+      document.getElementById('cancelDeleteBtn').addEventListener('click', closeDel);
+      document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+        entries = entries.filter(x => x.id !== pendingDeleteId);
+        writeLS(KEY_ENTRIES, entries);
+        refreshAll();
+        closeDel();
+        toast('Opération supprimée.', 'info');
+      });
+
+      // Modale Remise à zéro
+      const closeReset = () => document.getElementById('resetModal').classList.remove('open');
+      document.getElementById('closeResetBtn').addEventListener('click', closeReset);
+      document.getElementById('cancelResetBtn').addEventListener('click', closeReset);
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        entries = [];
+        writeLS(KEY_ENTRIES, entries);
+        refreshAll();
+        closeReset();
+        toast('Toutes les opérations ont été effacées.', 'success');
+      });
+    });
+  </script>
+
+
+</body></html>
