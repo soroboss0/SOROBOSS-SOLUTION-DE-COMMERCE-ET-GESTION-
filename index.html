@@ -468,6 +468,10 @@
     .accordion.open .accordion-content {
       display: block;
     }
+    .accordion.highlight {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
 
     .config-note {
       font-size: 12px;
@@ -701,7 +705,7 @@
           </svg>
         </div>
         <div>
-          <h1 class="brand-title">Soro Boss - Solutions Commerce & Gestion</h1>
+          <h1 class="brand-title">Soro Boss — Portail de Téléchargement</h1>
           <p class="brand-subtitle">Man & Abidjan • Applications prêtes à l'emploi (Web & Android)</p>
         </div>
       </div>
@@ -796,7 +800,7 @@
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span>Télécharger APK (.apk)</span>
+              <span>Télécharger l'APK</span>
             </button>
 
             <div class="secondary-actions">
@@ -885,7 +889,7 @@
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span>Télécharger APK (.apk)</span>
+              <span>Télécharger l'APK</span>
             </button>
 
             <div class="secondary-actions">
@@ -922,7 +926,7 @@
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span>Configurer les liens de téléchargement</span>
+          <span>Configuration gérant — Liens de téléchargement</span>
         </span>
         <svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -1005,6 +1009,32 @@
     </div>
   </div>
 
+  <!-- Modale Alerte Lien Manquant / Inaccessible -->
+  <div id="noticeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="noticeModalTitle" class="modal-title">Lien non configuré ou inaccessible</h3>
+        <button type="button" id="closeNoticeModal" class="modal-close" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--gold-soft); color: var(--gold-dark); display: flex; align-items: center; justify-content: center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <p id="noticeModalMessage" style="font-size: 13px; color: #334155; line-height: 1.55;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="noticeCloseBtn" class="btn btn-outline" style="flex: 1;">Fermer</button>
+        <button type="button" id="noticeGoConfigBtn" class="btn btn-apk-gold" style="flex: 1.6;">
+          Configurer le lien
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* =====================================================================
        Configuration & Stockage local
@@ -1038,6 +1068,7 @@
     let links = loadLinks();
     let currentQrUrl = '';
     let currentQrTitle = '';
+    let targetConfigInputId = null;
 
     /* =====================================================================
        Utilitaires UI (Toast & Copie compatible iFrame)
@@ -1139,37 +1170,134 @@
       document.getElementById('qrModal').classList.remove('open');
     }
 
+    function openConfigSection(focusInputId) {
+      const accordion = document.getElementById('configAccordion');
+      const toggle = document.getElementById('accordionToggle');
+      accordion.classList.add('open', 'highlight');
+      toggle.setAttribute('aria-expanded', 'true');
+      accordion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (focusInputId) {
+        setTimeout(() => {
+          const inp = document.getElementById(focusInputId);
+          if (inp) inp.focus();
+        }, 380);
+      }
+      setTimeout(() => accordion.classList.remove('highlight'), 2200);
+    }
+
+    function showNoticeModal(title, message, focusInputId) {
+      targetConfigInputId = focusInputId || null;
+      document.getElementById('noticeModalTitle').textContent = title;
+      document.getElementById('noticeModalMessage').textContent = message;
+      document.getElementById('noticeModal').classList.add('open');
+    }
+
+    function closeNoticeModal() {
+      document.getElementById('noticeModal').classList.remove('open');
+    }
+
+    function isLocalRelativeUrl(url) {
+      const clean = (url || '').trim();
+      return !/^https?:\/\//i.test(clean);
+    }
+
+    function isSandboxedPreviewEnv() {
+      const href = String(window.location.href || '');
+      const proto = String(window.location.protocol || '');
+      return (
+        proto === 'about:' ||
+        proto === 'blob:' ||
+        proto === 'data:' ||
+        href.includes('srcdoc') ||
+        href.includes('googleusercontent')
+      );
+    }
+
+    function applyLinksToUI() {
+      const cWeb = document.getElementById('cfgCaisseWeb');
+      const cApk = document.getElementById('cfgCaisseApk');
+      const dWeb = document.getElementById('cfgDepensesWeb');
+      const dApk = document.getElementById('cfgDepensesApk');
+
+      if (cWeb) cWeb.value = links.caisseWeb || '';
+      if (cApk) cApk.value = links.caisseApk || '';
+      if (dWeb) dWeb.value = links.depensesWeb || '';
+      if (dApk) dApk.value = links.depensesApk || '';
+
+      const openCaisse = document.getElementById('openWebCaisse');
+      const openDepenses = document.getElementById('openWebDepenses');
+      if (openCaisse) openCaisse.setAttribute('href', links.caisseWeb || '#');
+      if (openDepenses) openDepenses.setAttribute('href', links.depensesWeb || '#');
+
+      const stCaisse = document.getElementById('statusApkCaisse');
+      const stDepenses = document.getElementById('statusApkDepenses');
+      if (stCaisse) {
+        stCaisse.textContent = links.caisseApk
+          ? 'APK configuré ✓'
+          : 'APK non configuré — cliquez sur « Configuration gérant »';
+      }
+      if (stDepenses) {
+        stDepenses.textContent = links.depensesApk
+          ? 'APK configuré ✓'
+          : 'APK non configuré — cliquez sur « Configuration gérant »';
+      }
+    }
+
+    function handleWebOpen(event, url, appName, focusInputId) {
+      event.preventDefault();
+      const clean = (url || '').trim();
+
+      if (!clean || clean === '#') {
+        showToast(`Lien web manquant pour "${appName}".`, 'warn');
+        showNoticeModal(
+          `Lien web manquant — ${appName}`,
+          `L'URL web de "${appName}" n'est pas encore renseignée. Ouvrez la section "Configuration gérant" en bas de page pour coller votre vrai lien GitHub Pages (https://...).`,
+          focusInputId
+        );
+        return;
+      }
+
+      if (isLocalRelativeUrl(clean) && isSandboxedPreviewEnv()) {
+        showToast('Lien relatif bloqué dans l’aperçu.', 'warn');
+        showNoticeModal(
+          `Aperçu limité — ${appName}`,
+          `Le lien "${clean}" est un chemin relatif qui fonctionnera uniquement une fois vos fichiers déployés ensemble sur GitHub Pages (soroboss0) ou lorsque vous enregistrez une URL complète (https://...) dans "Configuration gérant".`,
+          focusInputId
+        );
+        return;
+      }
+
+      window.open(clean, '_blank', 'noopener,noreferrer');
+      showToast(`Ouverture de ${appName}...`, 'success');
+    }
+
     /* =====================================================================
        Synchronisation de l'interface avec les liens configurés
        ===================================================================== */
-    function applyLinksToUI() {
-      document.getElementById('openWebCaisse').href = links.caisseWeb || DEFAULT_LINKS.caisseWeb;
-      document.getElementById('openWebDepenses').href = links.depensesWeb || DEFAULT_LINKS.depensesWeb;
-
-      document.getElementById('cfgCaisseWeb').value = links.caisseWeb || '';
-      document.getElementById('cfgCaisseApk').value = links.caisseApk || '';
-      document.getElementById('cfgDepensesWeb').value = links.depensesWeb || '';
-      document.getElementById('cfgDepensesApk').value = links.depensesApk || '';
-
-      document.getElementById('statusApkCaisse').textContent = links.caisseApk
-        ? 'APK configuré et prêt à télécharger'
-        : 'Astuce : configurez le lien .apk en bas de page';
-
-      document.getElementById('statusApkDepenses').textContent = links.depensesApk
-        ? 'APK configuré et prêt à télécharger'
-        : 'Astuce : configurez le lien .apk en bas de page';
-    }
-
-    function handleApkDownload(url, appName) {
+    function handleApkDownload(url, appName, focusInputId) {
       const clean = (url || '').trim();
-      if (!clean) {
-        document.getElementById('configAccordion').classList.add('open');
-        document.getElementById('accordionToggle').setAttribute('aria-expanded', 'true');
-        document.getElementById('configAccordion').scrollIntoView({ behavior: 'smooth' });
-        showToast(`Ajoutez l'URL APK de "${appName}" ci-dessous.`, 'warn');
+      if (!clean || clean === '#') {
+        showToast(`Lien APK manquant pour "${appName}".`, 'warn');
+        showNoticeModal(
+          `Lien APK manquant — ${appName}`,
+          `Le lien de téléchargement du fichier .apk pour "${appName}" n'est pas encore configuré. Renseignez l'URL directe de votre APK (GitHub Releases, Google Drive, etc.) dans la section "Configuration gérant" en bas de page.`,
+          focusInputId
+        );
         return;
       }
+
+      if (isLocalRelativeUrl(clean) && isSandboxedPreviewEnv()) {
+        showToast('Chemin APK relatif bloqué dans l’aperçu.', 'warn');
+        showNoticeModal(
+          `Aperçu limité — APK ${appName}`,
+          `Le chemin relatif "${clean}" ne peut pas se télécharger dans l'aperçu. Déposez le fichier APK avec vos pages sur GitHub Pages (soroboss0) ou renseignez un lien direct https:// dans "Configuration gérant".`,
+          focusInputId
+        );
+        return;
+      }
+
       window.open(clean, '_blank', 'noopener,noreferrer');
+      showToast(`Téléchargement APK lancé : ${appName}`, 'success');
     }
 
     /* =====================================================================
@@ -1179,8 +1307,11 @@
       applyLinksToUI();
 
       // App 1 : Carnet de Caisse
+      document.getElementById('openWebCaisse').addEventListener('click', (e) => {
+        handleWebOpen(e, links.caisseWeb, 'Carnet de Caisse & Relance Express', 'cfgCaisseWeb');
+      });
       document.getElementById('downloadApkCaisse').addEventListener('click', () => {
-        handleApkDownload(links.caisseApk, 'Carnet de Caisse & Relance Express');
+        handleApkDownload(links.caisseApk, 'Carnet de Caisse & Relance Express', 'cfgCaisseApk');
       });
       document.getElementById('copyLinkCaisse').addEventListener('click', () => {
         const target = links.caisseApk || resolveFullUrl(links.caisseWeb || DEFAULT_LINKS.caisseWeb);
@@ -1192,8 +1323,11 @@
       });
 
       // App 2 : Suivi des Dépenses
+      document.getElementById('openWebDepenses').addEventListener('click', (e) => {
+        handleWebOpen(e, links.depensesWeb, 'Suivi des Dépenses & Budget Express', 'cfgDepensesWeb');
+      });
       document.getElementById('downloadApkDepenses').addEventListener('click', () => {
-        handleApkDownload(links.depensesApk, 'Suivi des Dépenses & Budget Express');
+        handleApkDownload(links.depensesApk, 'Suivi des Dépenses & Budget Express', 'cfgDepensesApk');
       });
       document.getElementById('copyLinkDepenses').addEventListener('click', () => {
         const target = links.depensesApk || resolveFullUrl(links.depensesWeb || DEFAULT_LINKS.depensesWeb);
@@ -1202,6 +1336,17 @@
       document.getElementById('qrBtnDepenses').addEventListener('click', () => {
         const target = links.depensesApk || (links.depensesWeb || DEFAULT_LINKS.depensesWeb);
         openQrModal('Suivi des Dépenses', target);
+      });
+
+      // Modale Alerte Lien Manquant
+      document.getElementById('closeNoticeModal').addEventListener('click', closeNoticeModal);
+      document.getElementById('noticeCloseBtn').addEventListener('click', closeNoticeModal);
+      document.getElementById('noticeModal').addEventListener('click', (e) => {
+        if (e.target.id === 'noticeModal') closeNoticeModal();
+      });
+      document.getElementById('noticeGoConfigBtn').addEventListener('click', () => {
+        closeNoticeModal();
+        openConfigSection(targetConfigInputId);
       });
 
       // Accordéon configuration
